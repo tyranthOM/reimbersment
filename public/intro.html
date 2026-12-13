@@ -1,0 +1,337 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Reimbersment Intro</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<style>
+  :root {
+    --bg: #080f0d;
+    --bg2: #111f1a;
+    --ink: #f8fafc;
+    --muted: #94a3b8;
+    --accent: #4fc3a1;
+    --accent2: #38bdf8;
+    --border: rgba(148, 163, 184, 0.16);
+    --surface: rgba(14, 18, 28, 0.88);
+    --display: "Space Grotesk", "Segoe UI", system-ui, sans-serif;
+    --mono: "JetBrains Mono", Consolas, monospace;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 100%; height: 100%; overflow: hidden;
+    background: #05070b; color: var(--ink); font-family: var(--display); user-select: none;
+  }
+  #viewport { position: fixed; inset: 0; background: #05070b; }
+  #stage {
+    position: absolute; left: 50%; top: 50%;
+    width: 1920px; height: 1080px; overflow: hidden;
+    background: radial-gradient(ellipse 110% 90% at 50% 42%, var(--bg2) 0%, var(--bg) 62%, #040509 100%);
+    transform-origin: center center; perspective: 1400px;
+  }
+  .bg-grid {
+    position: absolute; inset: -30%;
+    background-image:
+      linear-gradient(to right, rgba(255,255,255,0.04) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(255,255,255,0.04) 1px, transparent 1px);
+    background-size: 64px 64px;
+    mask-image: radial-gradient(circle at 50% 50%, #000 35%, transparent 78%);
+    pointer-events: none;
+  }
+  .bg-orb {
+    position: absolute; border-radius: 50%; filter: blur(115px); pointer-events: none;
+  }
+  .orb-1 { width: 880px; height: 880px; left: -180px; top: -200px; background: var(--accent); opacity: 0.18; }
+  .orb-2 { width: 760px; height: 760px; right: -160px; bottom: -200px; background: var(--accent2); opacity: 0.14; }
+  .bg-sweep {
+    position: absolute; inset: 0;
+    background: linear-gradient(115deg, transparent 35%, rgba(255,255,255,0.035) 50%, transparent 65%);
+    transform: translateX(-100%); pointer-events: none;
+  }
+  .bg-vignette {
+    position: absolute; inset: 0;
+    background: radial-gradient(ellipse 88% 85% at 50% 50%, transparent 56%, rgba(3,4,8,0.74) 100%);
+    pointer-events: none; z-index: 40;
+  }
+  #camera {
+    position: absolute; inset: 0; width: 1920px; height: 1080px;
+    transform-style: preserve-3d; transform-origin: 960px 540px; will-change: transform;
+  }
+  #world {
+    position: absolute; inset: 0; width: 1920px; height: 1080px;
+    transform-style: preserve-3d; will-change: transform;
+  }
+  .rail {
+    position: absolute; left: 220px; top: 540px; width: 7400px; height: 2px;
+    background: linear-gradient(90deg, transparent, var(--accent), var(--accent2), transparent);
+    transform: translateZ(-120px); opacity: 0.45;
+  }
+  .rail-pulse {
+    position: absolute; left: 0; top: -3px; width: 170px; height: 8px; border-radius: 4px;
+    background: linear-gradient(90deg, transparent, var(--accent), var(--accent2));
+  }
+  .zone { position: absolute; width: 1920px; height: 1080px; top: 0; transform-style: preserve-3d; }
+  .z1 { left: 0px; }
+  .z2 { left: 2200px; }
+  .z3 { left: 4400px; }
+  .z4 { left: 6600px; }
+
+  .z1-brand {
+    position: absolute; left: 140px; top: 68px;
+    display: flex; align-items: center; gap: 14px; transform: translateZ(70px);
+  }
+  .z1-brand .logo-box { width: 40px; height: 40px; display: grid; place-items: center; }
+  .z1-brand span { font-size: 25px; font-weight: 700; letter-spacing: -0.03em; }
+
+  .beat-copy { position: absolute; left: 140px; top: 156px; transform: translateZ(70px); }
+  .beat-tag {
+    font-family: var(--mono); font-size: 19px; font-weight: 700; letter-spacing: 0.14em;
+    color: var(--accent); text-transform: uppercase; margin-bottom: 16px;
+    display: flex; align-items: center; gap: 12px;
+  }
+  .beat-tag .dot { width: 8px; height: 8px; border-radius: 2px; background: currentColor; }
+  .beat-title { font-size: 76px; font-weight: 600; line-height: 1.05; letter-spacing: -0.04em; max-width: 1520px; }
+
+  .slab {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
+    box-shadow: 0 32px 86px rgba(0,0,0,0.62), inset 0 1px 0 rgba(255,255,255,0.06);
+  }
+  .z1-deck {
+    position: absolute; left: 140px; top: 400px; width: 1640px; height: 470px;
+    transform: rotateX(10deg) rotateY(-4deg) translateZ(10px);
+    padding: 36px 42px; display: grid; grid-template-columns: 1.2fr 0.8fr; gap: 34px;
+  }
+  .plist { display: flex; flex-direction: column; gap: 14px; justify-content: center; }
+  .pkt {
+    display: grid; grid-template-columns: 240px 1fr 150px; align-items: center;
+    padding: 18px 22px; background: rgba(7,10,16,0.88);
+    border: 1px solid rgba(255,255,255,0.1); border-radius: 10px;
+    font-family: var(--mono); font-size: 20px;
+  }
+  .pk { color: var(--accent); font-weight: 700; }
+  .pv { color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .pb { text-align: right; color: var(--accent2); font-size: 18px; }
+  .gate {
+    border: 1px dashed rgba(255,255,255,0.22); border-radius: 12px;
+    background: rgba(255,255,255,0.03); display: flex; flex-direction: column;
+    justify-content: center; align-items: center; gap: 18px; padding: 24px;
+  }
+  .gate-code { font-family: var(--mono); font-size: 32px; font-weight: 700; text-align: center; }
+  .gate-bar { width: 74%; height: 6px; border-radius: 3px; background: rgba(255,255,255,0.1); overflow: hidden; }
+  .gate-fill { width: 0%; height: 100%; background: linear-gradient(90deg, var(--accent), var(--accent2)); }
+  .gate-sub { font-family: var(--mono); font-size: 19px; color: var(--muted); }
+
+  .z2-grid {
+    position: absolute; left: 140px; top: 390px; width: 1640px; height: 480px;
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px;
+  }
+  .mcard {
+    padding: 34px 30px; border-radius: 16px; background: var(--surface);
+    border: 1px solid var(--border); display: flex; flex-direction: column; justify-content: space-between;
+  }
+  .mcard small { font-family: var(--mono); font-size: 16px; letter-spacing: 0.12em; color: var(--muted); text-transform: uppercase; }
+  .mcard strong { font-size: 38px; line-height: 1.15; letter-spacing: -0.03em; color: var(--ink); }
+
+  .z3-panel {
+    position: absolute; left: 140px; top: 390px; width: 1640px; height: 480px;
+    padding: 44px 48px; display: flex; flex-direction: column; justify-content: space-between;
+  }
+  .z3-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
+  .z3-foot {
+    display: flex; justify-content: space-between; align-items: center;
+    padding-top: 24px; border-top: 1px solid rgba(255,255,255,0.1);
+    font-family: var(--mono); font-size: 22px; color: var(--accent2);
+  }
+
+  .z4-stage {
+    position: absolute; left: 140px; top: 210px; width: 1640px; height: 680px;
+    display: flex; flex-direction: column; justify-content: center;
+  }
+  .z4-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; margin-bottom: 56px; }
+  .stat-card { padding: 44px 48px; border-radius: 18px; background: var(--surface); border: 1px solid var(--border); }
+  .stat-k { font-family: var(--mono); font-size: 19px; letter-spacing: 0.12em; color: var(--muted); margin-bottom: 16px; }
+  .stat-v { font-family: var(--mono); font-size: 74px; font-weight: 700; letter-spacing: -0.04em; line-height: 1.04; }
+  .stat-d { font-family: var(--mono); font-size: 21px; color: var(--accent2); margin-top: 14px; }
+  .lockup { display: flex; align-items: center; gap: 30px; padding-top: 40px; border-top: 1px solid rgba(255,255,255,0.12); }
+  .lockup-mark {
+    width: 86px; height: 86px; border-radius: 16px;
+    background: var(--bg2); border: 1px solid var(--border);
+    display: grid; place-items: center; padding: 14px;
+  }
+  .lockup-mark svg { width: 56px; height: 56px; }
+  .lockup h2 { font-size: 68px; font-weight: 700; letter-spacing: -0.04em; line-height: 1; }
+  .lockup p { font-family: var(--mono); font-size: 22px; color: var(--muted); margin-top: 12px; }
+
+  #debug-ui {
+    position: fixed; left: 24px; right: 24px; bottom: 20px; background: rgba(10,12,20,0.92);
+    border: 1px solid rgba(255,255,255,0.16); border-radius: 10px; padding: 10px 16px;
+    display: none; align-items: center; gap: 14px; z-index: 999; font-family: var(--mono); font-size: 13px;
+  }
+  #debug-ui button { background: var(--accent); color: #05070b; border: 0; border-radius: 6px; padding: 6px 14px; font-weight: 700; cursor: pointer; }
+  #debug-ui input { flex: 1; accent-color: var(--accent); }
+</style>
+</head>
+<body>
+<div id="viewport">
+  <div id="stage">
+    <div class="bg-grid"></div>
+    <div class="bg-orb orb-1"></div>
+    <div class="bg-orb orb-2"></div>
+    <div class="bg-sweep" id="bg-sweep"></div>
+    <div id="camera">
+      <div id="world">
+        <div class="rail"><div class="rail-pulse" id="rail-pulse"></div></div>
+
+        <div class="zone z1">
+          <div class="z1-brand" id="z1-brand">
+            <div class="logo-box"><svg viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <rect x="1" y="1" width="38" height="38" rx="8" fill="#101c18" stroke="#243831" stroke-width="2"/>
+  <path d="M10 9h20v22l-4-3-3 3-3-3-3 3-3-3-4 3V9z" fill="#1f6f5c"/>
+  <rect x="14" y="14" width="12" height="2.6" rx="1" fill="#f8fafc"/>
+  <rect x="14" y="19" width="8" height="2.6" rx="1" fill="#4fc3a1"/>
+</svg></div>
+            <span>Reimbersment</span>
+          </div>
+          <div class="beat-copy" id="z1-copy">
+            <div class="beat-tag"><span class="dot"></span>EXPENSE CAPTURE</div>
+            <div class="beat-title">Track reimbursements in seconds</div>
+          </div>
+          <div class="slab z1-deck" id="z1-deck">
+            <div class="plist"><div class="pkt p-item"><span class="pk">Travel</span><span class="pv">Cab & metro transit</span><span class="pb">INR 480</span></div>
+<div class="pkt p-item"><span class="pk">Food</span><span class="pv">Team working lunch</span><span class="pb">INR 1,240</span></div>
+<div class="pkt p-item"><span class="pk">Study</span><span class="pv">Hardware lab parts</span><span class="pb">INR 890</span></div>
+<div class="pkt p-item"><span class="pk">Monthly Sum</span><span class="pv">6 categories · live bars</span><span class="pb">AUDITED</span></div></div>
+            <div class="gate">
+              <div class="gate-code">POST /api/expenses</div>
+              <div class="gate-bar"><div class="gate-fill" id="z1-fill"></div></div>
+              <div class="gate-sub">JWT + bcryptjs + rate-limit protection</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="zone z2">
+          <div class="beat-copy" id="z2-copy">
+            <div class="beat-tag"><span class="dot"></span>ZERO-FRICTION SHARING</div>
+            <div class="beat-title">Share ledgers via 6-char tokens</div>
+          </div>
+          <div class="z2-grid" id="z2-grid"><div class="mcard"><small>OWNER MODE</small><strong>Full add, edit, and delete</strong></div>
+<div class="mcard"><small>VIEWER TOKEN</small><strong>Read-only monthly breakdown</strong></div>
+<div class="mcard"><small>ISOLATION</small><strong>Per-ledger MongoDB scope</strong></div></div>
+        </div>
+
+        <div class="zone z3">
+          <div class="beat-copy" id="z3-copy">
+            <div class="beat-tag"><span class="dot"></span>HARDENED EXPRESS API</div>
+            <div class="beat-title">Rate-limited auth and MongoDB Atlas</div>
+          </div>
+          <div class="slab z3-panel" id="z3-panel">
+            <div class="z3-row"><div class="mcard"><small>AUTH GUARD</small><strong>20 req / 15m limiter</strong></div>
+<div class="mcard"><small>JOIN GUARD</small><strong>10 token attempts / 15m</strong></div>
+<div class="mcard"><small>DEPLOY</small><strong>Render + Vercel ready</strong></div></div>
+            <div class="z3-foot"><span>server.js · JWT_SECRET + MONGODB_URI enforced</span><span>reimbersment.vercel.app</span></div>
+          </div>
+        </div>
+
+        <div class="zone z4">
+          <div class="z4-stage">
+            <div class="z4-stats">
+              <div class="stat-card" id="sc1">
+                <div class="stat-k">CATEGORIES TRACKED</div>
+                <div class="stat-v">6 Buckets</div>
+                <div class="stat-d">Food · Travel · Study · Fun · Shopping · Other</div>
+              </div>
+              <div class="stat-card" id="sc2">
+                <div class="stat-k">SHARE MODEL</div>
+                <div class="stat-v">Token Auth</div>
+                <div class="stat-d">Owner write access + read-only viewer codes</div>
+              </div>
+            </div>
+            <div class="lockup" id="lockup">
+              <div class="lockup-mark"><svg viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <rect x="1" y="1" width="38" height="38" rx="8" fill="#101c18" stroke="#243831" stroke-width="2"/>
+  <path d="M10 9h20v22l-4-3-3 3-3-3-3 3-3-3-4 3V9z" fill="#1f6f5c"/>
+  <rect x="14" y="14" width="12" height="2.6" rx="1" fill="#f8fafc"/>
+  <rect x="14" y="19" width="8" height="2.6" rx="1" fill="#4fc3a1"/>
+</svg></div>
+              <div>
+                <h2>Reimbersment</h2>
+                <p>Token-shared personal expense ledger · Node.js + MongoDB Atlas</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="bg-vignette"></div>
+  </div>
+</div>
+<div id="debug-ui">
+  <button id="dbg-toggle">Pause</button>
+  <input id="dbg-scrub" type="range" min="0" max="14" step="0.01" value="0">
+  <span id="dbg-time">00.00s / 14.00s</span>
+</div>
+<script>
+const params = new URLSearchParams(location.search);
+const isClean = params.get('clean') === '1';
+const isDebug = params.get('debug') === '1';
+function fitStage() {
+  const s = document.getElementById('stage');
+  s.style.transform = `translate(-50%, -50%) scale(${Math.min(innerWidth / 1920, innerHeight / 1080)})`;
+}
+addEventListener('resize', fitStage); fitStage();
+
+const tl = gsap.timeline({ paused: isClean, repeat: isClean ? 0 : -1, defaults: { ease: 'power3.inOut' } });
+gsap.set('#camera', { z: -110, rotationX: 6, rotationY: -6 });
+gsap.set(['#z1-brand', '#z1-copy'], { opacity: 0, y: 18 });
+gsap.set('#z1-deck', { opacity: 0, y: 36 });
+gsap.set('.p-item', { opacity: 0, x: -24 });
+
+tl.to('#camera', { z: 0, rotationX: 2, rotationY: -1.5, duration: 3.1, ease: 'power2.out' }, 0)
+  .to('#z1-brand', { opacity: 1, y: 0, duration: 0.45, ease: 'power3.out' }, 0.08)
+  .to('#z1-copy', { opacity: 1, y: 0, duration: 0.55, ease: 'power3.out' }, 0.14)
+  .to('#z1-deck', { opacity: 1, y: 0, duration: 0.65, ease: 'power3.out' }, 0.22)
+  .to('.p-item', { opacity: 1, x: 0, stagger: 0.14, duration: 0.45, ease: 'power2.out' }, 0.45)
+  .to('#z1-fill', { width: '100%', duration: 1.8, ease: 'power2.inOut' }, 0.9)
+  .to('#rail-pulse', { x: 2050, duration: 3.1, ease: 'power1.inOut' }, 0.3)
+  .to('#bg-sweep', { x: '220%', duration: 2.8, ease: 'none' }, 0.15)
+
+  .to('#world', { x: -2200, duration: 1.05, ease: 'power3.inOut' }, 3.25)
+  .to('#camera', { z: 22, rotationX: 0, rotationY: 2.5, duration: 1.05, ease: 'power3.inOut' }, 3.25)
+  .from('#z2-copy', { opacity: 0, x: 40, duration: 0.5, ease: 'power3.out' }, 3.65)
+  .from('#z2-grid .mcard', { opacity: 0, y: 26, stagger: 0.11, duration: 0.48, ease: 'power2.out' }, 3.85)
+  .to('#rail-pulse', { x: 4250, duration: 2.5, ease: 'power1.inOut' }, 3.5)
+
+  .to('#world', { x: -4400, duration: 1.05, ease: 'power3.inOut' }, 6.65)
+  .to('#camera', { z: -12, rotationX: 4, rotationY: -2.5, duration: 1.05, ease: 'power3.inOut' }, 6.65)
+  .from('#z3-copy', { opacity: 0, x: 40, duration: 0.5, ease: 'power3.out' }, 7.05)
+  .from('#z3-panel .mcard', { opacity: 0, scale: 0.94, stagger: 0.11, duration: 0.45, ease: 'back.out(1.6)' }, 7.25)
+  .to('#rail-pulse', { x: 6450, duration: 2.4, ease: 'power1.inOut' }, 6.9)
+
+  .to('#world', { x: -6600, duration: 1.1, ease: 'power3.inOut' }, 9.85)
+  .to('#camera', { z: 0, rotationX: 0, rotationY: 0, duration: 1.1, ease: 'power3.inOut' }, 9.85)
+  .from(['#sc1', '#sc2'], { opacity: 0, y: 30, stagger: 0.15, duration: 0.55, ease: 'power3.out' }, 10.4)
+  .from('#lockup', { opacity: 0, y: 20, duration: 0.6, ease: 'power3.out' }, 11.15)
+  .to('#bg-sweep', { x: '220%', duration: 2.2, ease: 'none' }, 10.8)
+  .to('#camera', { z: 24, duration: 2.1, ease: 'power1.out' }, 11.8);
+
+window.__kryptonTimeline = tl;
+window.__kryptonReady = false;
+document.fonts.ready.then(() => { window.__kryptonReady = true; });
+addEventListener('keydown', e => {
+  if (e.code === 'Space') { e.preventDefault(); tl.paused(!tl.paused()); }
+  if (e.key === 'r' || e.key === 'R') tl.play(0);
+});
+if (isDebug) {
+  const ui = document.getElementById('debug-ui'), scrub = document.getElementById('dbg-scrub'), tEl = document.getElementById('dbg-time'), tog = document.getElementById('dbg-toggle');
+  ui.style.display = 'flex';
+  tog.onclick = () => { tl.paused(!tl.paused()); tog.textContent = tl.paused() ? 'Play' : 'Pause'; };
+  scrub.oninput = () => tl.pause(parseFloat(scrub.value));
+  gsap.ticker.add(() => { const t = tl.time(); scrub.value = t; tEl.textContent = `${t.toFixed(2)}s / 14.00s`; });
+}
+</script>
+</body>
+</html>
